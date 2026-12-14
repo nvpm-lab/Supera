@@ -22,6 +22,7 @@ art_make_library(
         dune_LArCVImageMaker
 	LIBRARIES
 		duneprototypes::Protodune_vd_CRT
+		dunecore::DuneObj
 		nurandom::RandomUtils_NuRandomService_service
 		larcore::Geometry_Geometry_service
 		lardataalg::DetectorInfo

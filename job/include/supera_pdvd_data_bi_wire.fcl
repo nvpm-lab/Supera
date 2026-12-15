@@ -1,0 +1,70 @@
+# ProtoDUNE-VD data: 3D space points (SPINE input) + beam instrumentation + deconvolved wire images.
+# Base: supera_pdvd_data.fcl (truth-free modules, settings copied from supera_pdunevd_mc.fcl).
+# Added:
+#   SuperaChannelImage          sparse2d "wire" (x = channel, y = tick, one tensor per plane; 2 = collection)
+#                               sparse2d "chstatus" (1 bad / 2 noisy / 3 not present)
+#   SuperaBeamInstrumentation   trigger "beam" (type = CK0 + 2*CK1, -1 if no matched BI; time = BI T0)
+#                               particle "beam" (p in MeV along +z, 0 if missing; position t = TOF [ns], -1 if missing)
+# SuperaChannelImage must run after SuperaBBoxInteraction. NumTicks 0 takes the readout window
+# from DetectorPropertiesService (10000 ticks in data).
+ProcessDriver: {
+
+  Verbosity: 2
+  EnableFilter: false
+  RandomAccess: false
+  ProcessName:  ["SuperaBBoxInteraction","SuperaSpacePoint","SuperaChannelImage","SuperaBeamInstrumentation"]
+  ProcessType:  ["SuperaBBoxInteraction","SuperaSpacePoint","SuperaChannelImage","SuperaBeamInstrumentation"]
+
+  IOManager: {
+    Verbosity: 2
+    Name: "IOManager"
+    IOMode: 1
+    OutFileName: "out_test.root"
+    InputFiles: []
+    InputDirs: []
+    StoreOnlyType: []
+    StoreOnlyName: []
+  }
+
+  ProcessList: {
+
+    SuperaBBoxInteraction: {
+      Verbosity: 2
+      Origin: 0
+      Cluster3DLabels: []
+      Tensor3DLabels: ["reco"]
+      BBoxSize: [1028.16,685.44,342.72]
+      BBoxBottom: [-514.08,-342.72,-21.71]
+      VoxelSize: [0.765,0.765,0.765]
+      UseFixedBBox: true
+      CryostatList: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+      TPCList: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+    }
+
+    SuperaSpacePoint: {
+      Verbosity: 2
+      SpacePointProducers: ["cluster3d"]
+      OptionalHitProducer: "cluster3d"
+      OutputLabel: "reco"
+      DropOutput: ["hit_amp","hit_rms","hit_mult"]
+      StoreWireInfo: true
+      RecoChargeRange: [-1000, 50000]
+    }
+
+    SuperaChannelImage: {
+      Verbosity: 2
+      LArWireProducer: "wclsdatavd gauss"
+      OutputProducer: "wire"
+      ChannelStatusProducer: "chstatus"
+      GeometryFile: ""          # set a path in ONE job to dump the channel geometry; "" in grid jobs
+      TimeCompression: 1
+      NumTicks: 0
+    }
+
+    SuperaBeamInstrumentation: {
+      Verbosity: 2
+      BeamEventProducer: "beamevent"
+      OutputProducer: "beam"
+    }
+  }
+}

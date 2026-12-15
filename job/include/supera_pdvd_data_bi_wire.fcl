@@ -5,8 +5,8 @@
 #                               sparse2d "chstatus" (1 bad / 2 noisy / 3 not present)
 #   SuperaBeamInstrumentation   trigger "beam" (type = CK0 + 2*CK1, -1 if no matched BI; time = BI T0)
 #                               particle "beam" (p in MeV along +z, 0 if missing; position t = TOF [ns], -1 if missing)
-# SuperaChannelImage must run after SuperaBBoxInteraction. NumTicks 0 takes the readout window
-# from DetectorPropertiesService (10000 ticks in data).
+# SuperaChannelImage must run after SuperaBBoxInteraction. NumTicks is set to the 10000-tick data
+# readout explicitly: with 0 it follows DetectorPropertiesService, whose default is 6000.
 ProcessDriver: {
 
   Verbosity: 2
@@ -58,7 +58,8 @@ ProcessDriver: {
       ChannelStatusProducer: "chstatus"
       GeometryFile: ""          # set a path in ONE job to dump the channel geometry; "" in grid jobs
       TimeCompression: 1
-      NumTicks: 0
+      NumTicks: 10000           # full PDVD data readout; 0 would take DetectorPropertiesService
+                                # NumberTimeSamples, which is 6000 (sim) unless the job sets it
     }
 
     SuperaBeamInstrumentation: {
